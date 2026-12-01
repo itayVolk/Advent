@@ -1,11 +1,20 @@
 #include <array>
 #include <iostream>
+#include <fstream>
 #include <unordered_map>
 
-int main() {
+int main(int argc, char** argv) {
   std::unordered_map<size_t, size_t> counts;
   size_t id;
-  while (std::cin >> id) {
+  std::string file = "input.txt";
+  if (argc > 2) {
+    std::cerr << "Usage: " << argv[0] << " [input file]\n";
+    return 1;
+  } else if (argc == 2) {
+    file = argv[1];
+  }
+  std::ifstream input(file);
+  while (input >> id) {
     ++counts[id];
   }
 
