@@ -10,3 +10,4 @@ Advent.code-workspace
 /cmake
 *.txt
 *.js
+.aocdlconfig
