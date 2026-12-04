@@ -1,4 +1,3 @@
-// > 62318
 #include <fstream>
 #include <iostream>
 #include <sstream>
