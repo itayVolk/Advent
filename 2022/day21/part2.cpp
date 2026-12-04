@@ -1,4 +1,3 @@
-// > 797441966
 #include <fstream>
 #include <iostream>
 #include <unordered_map>
