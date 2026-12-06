@@ -16,15 +16,6 @@ struct Light {
 
 constexpr size_t MAX = std::numeric_limits<size_t>::max();
 
-std::pair<ssize_t, ssize_t> rotate(ssize_t x, ssize_t y, size_t times) {
-  for (size_t i = 0; i < times; ++i) {
-    ssize_t temp = x;
-    x = -y;
-    y = temp;
-  }
-  return {x, y};
-}
-
 int main(int argc, char** argv) {
   std::string file = "input.txt";
   if (argc > 2) {
@@ -120,7 +111,7 @@ int main(int argc, char** argv) {
         }
       }
       current = start;
-      current->y = row++;
+      current->y = ++row;
       current->x = 0;
     }
   }
@@ -131,21 +122,24 @@ int main(int argc, char** argv) {
   }
 
   for (size_t turn = 0; turn < 4; ++turn) {
-    auto [rx, ry] = rotate(xs[0], ys[0], turn);
-    ssize_t sx = 47 - rx, sy = 30 - ry;  // Find shift to reach target position
+    // Rotate lights 1-3 and 2026 by 90 degrees clockwise
+    std::swap(xs[0], ys[0]);
+    xs[0] *= -1;
+    std::swap(xs[1], ys[1]);
+    xs[1] *= -1;
+    std::swap(xs[2], ys[2]);
+    xs[2] *= -1;
+    std::swap(xs[3], ys[3]);
+    xs[3] *= -1;
 
-    std::tie(rx, ry) = rotate(xs[1], ys[1], turn);
-    if (rx + sx != 29 || ry + sy != 59) {  // Check #2 is target after shift
-      continue;
+    // Calculate shift based on light 1's target position
+    ssize_t sx = 47 - xs[0], sy = 30 - ys[0];  // Shift #1
+    if (xs[1] + sx != 29 || ys[1] + sy != 59 || xs[2] + sx != 56 ||
+        ys[2] + sy != 35) {
+      continue;  // Skip this rotation if lights 1-3 do not match
     }
 
-    std::tie(rx, ry) = rotate(xs[2], ys[2], turn);
-    if (rx + sx != 56 || ry + sy != 35) {  // Check #3 is target after shift
-      continue;
-    }
-
-    std::tie(rx, ry) = rotate(xs[3], ys[3], turn);
-    std::cout << "Light 2026 goes to: " << rx + sx << ", " << ry + sy << "\n";
+    std::cout << "Light 2026 to: " << xs[3] + sx << ", " << ys[3] + sy << "\n";
     break;
   }
 }
