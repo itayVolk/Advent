@@ -16,15 +16,6 @@ struct Light {
 
 constexpr size_t MAX = std::numeric_limits<size_t>::max();
 
-Light* next_clear(Light* current) {
-  for (auto neighbor : current->neighbors) {
-    if (neighbor->x == MAX) {
-      return neighbor;
-    }
-  }
-  return nullptr;
-}
-
 std::pair<ssize_t, ssize_t> rotate(ssize_t x, ssize_t y, size_t times) {
   for (size_t i = 0; i < times; ++i) {
     ssize_t temp = x;
@@ -87,16 +78,14 @@ int main(int argc, char** argv) {
     }
   } while (current->neighbors.size() == 3);
 
-  current = start;
   size_t row = 1;
-  std::array<size_t, 4> x_pose = {MAX, MAX, MAX, MAX};
-  std::array<size_t, 4> y_pose = {MAX, MAX, MAX, MAX};
-  current = next_clear(start);
+  std::array<size_t, 4> xs = {MAX, MAX, MAX, MAX};
+  std::array<size_t, 4> ys = {MAX, MAX, MAX, MAX};
+  start = start->neighbors[1];
+  current = start;
   current->x = 0;
   current->y = row;
-  Light* row_start = current;
-  while (!(x_pose[0] != MAX && x_pose[1] != MAX && x_pose[2] != MAX &&
-           x_pose[3] != MAX)) {
+  while (!(xs[0] != MAX && xs[1] != MAX && xs[2] != MAX && xs[3] != MAX)) {
     Light* next = nullptr;
     for (auto neighbor : current->neighbors) {
       if (neighbor->x == MAX) {
@@ -110,11 +99,11 @@ int main(int argc, char** argv) {
           neighbor->x = current->x + 1;
           neighbor->y = row;
           if (neighbor->id <= 3) {
-            x_pose[neighbor->id - 1] = neighbor->x;
-            y_pose[neighbor->id - 1] = neighbor->y;
+            xs[neighbor->id - 1] = neighbor->x;
+            ys[neighbor->id - 1] = neighbor->y;
           } else if (neighbor->id == 2026) {
-            x_pose[3] = neighbor->x;
-            y_pose[3] = neighbor->y;
+            xs[3] = neighbor->x;
+            ys[3] = neighbor->y;
           }
           next = neighbor;
           break;
@@ -124,36 +113,39 @@ int main(int argc, char** argv) {
     if (next) {
       current = next;
     } else {
-      row_start = next_clear(row_start);
-      current = row_start;
-      current->y = row;
+      for (auto neighbor : start->neighbors) {
+        if (neighbor->x == MAX) {
+          start = neighbor;
+          break;
+        }
+      }
+      current = start;
+      current->y = row++;
       current->x = 0;
-      ++row;
     }
   }
 
-  std::cout << "Light 2026 at: (" << x_pose[3] << ", " << y_pose[3] << ")\n";
+  std::cout << "Light 2026 at: " << xs[3] << ", " << ys[3] << "\n";
   for (size_t i = 0; i < 3; ++i) {
-    std::cout << "Light " << i + 1 << " at: (" << x_pose[i] << ", " << y_pose[i]
-              << ")\n";
+    std::cout << "Light " << i + 1 << " at: " << xs[i] << ", " << ys[i] << "\n";
   }
 
   for (size_t turn = 0; turn < 4; ++turn) {
-    auto [rx, ry] = rotate(x_pose[0], y_pose[0], turn);
+    auto [rx, ry] = rotate(xs[0], ys[0], turn);
     ssize_t sx = 47 - rx, sy = 30 - ry;  // Find shift to reach target position
 
-    std::tie(rx, ry) = rotate(x_pose[1], y_pose[1], turn);
+    std::tie(rx, ry) = rotate(xs[1], ys[1], turn);
     if (rx + sx != 29 || ry + sy != 59) {  // Check #2 is target after shift
       continue;
     }
 
-    std::tie(rx, ry) = rotate(x_pose[2], y_pose[2], turn);
+    std::tie(rx, ry) = rotate(xs[2], ys[2], turn);
     if (rx + sx != 56 || ry + sy != 35) {  // Check #3 is target after shift
       continue;
     }
 
-    std::tie(rx, ry) = rotate(x_pose[3], y_pose[3], turn);
-    std::cout << "Light 2026 goes to: (" << rx + sx << ", " << ry + sy << ")\n";
+    std::tie(rx, ry) = rotate(xs[3], ys[3], turn);
+    std::cout << "Light 2026 goes to: " << rx + sx << ", " << ry + sy << "\n";
     break;
   }
 }
