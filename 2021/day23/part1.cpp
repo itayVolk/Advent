@@ -1,7 +1,6 @@
 #include <array>
 #include <fstream>
 #include <iostream>
-#include <optional>
 #include <queue>
 #include <unordered_map>
 
@@ -131,14 +130,27 @@ int main(int argc, char** argv) {
   std::priority_queue<Move> pq;
   pq.push(Move{0, state});
   seen[state] = 0;
+  state[ROOMAU] = 'A';
+  state[ROOMAD] = 'A';
+  state[ROOMBU] = 'B';
+  state[ROOMBD] = 'B';
+  state[ROOMCU] = 'C';
+  state[ROOMCD] = 'C';
+  state[ROOMDU] = 'D';
+  state[ROOMDD] = 'D';
   while (!pq.empty()) {
     Move move = pq.top();
     pq.pop();
     if (seen.find(move.state) != seen.end() && seen[move.state] < move.cost) {
       continue;
     }
+    if (move.state == state) {
+      std::cout << "Reached final state with score " << move.cost << "\n";
+      return 0;
+    }
     seen[move.state] = move.cost;
     // Hallway -> destination room
+    bool moved = false;
     for (Pose h = HALL1; h <= HALL7; ++h) {
       char amphipod = move.state[h];
       if (!amphipod) continue;
@@ -151,7 +163,9 @@ int main(int argc, char** argv) {
       if (!clear(h, room, move.state)) continue;
       enqueue(pq, seen, move, h, room + (!move.state[room + 1]),
               !move.state[room + 1]);
+      moved = true;
     }
+    if (moved) continue;
     // Room -> hallway
     for (Pose room = ROOMAU; room <= ROOMDU; room += 2) {
       // Only the uppermost amphipod can leave.
@@ -168,13 +182,5 @@ int main(int argc, char** argv) {
       }
     }
   }
-  state[ROOMAU] = 'A';
-  state[ROOMAD] = 'A';
-  state[ROOMBU] = 'B';
-  state[ROOMBD] = 'B';
-  state[ROOMCU] = 'C';
-  state[ROOMCD] = 'C';
-  state[ROOMDU] = 'D';
-  state[ROOMDD] = 'D';
   std::cout << "Final cost: " << seen[state] << "\n";
 }
